@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gesture-Controlled Motor System — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #5bf0a0;
+    --accent2: #3dc8ff;
+    --accent3: #f0b25b;
+    --text: #c8d0e0;
+    --muted: #5a6278;
+    --heading: #eef0f5;
+    --code-bg: #0a0c10;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 32px 0 40px;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-logo span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-logo h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--heading);
+    line-height: 1.4;
+  }
+
+  .nav-group {
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+
+  .nav-group-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 4px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    background: var(--surface2);
+    color: var(--heading);
+  }
+
+  .nav-link.active { color: var(--accent); }
+
+  .nav-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--border);
+    min-width: 18px;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 80px 72px 64px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(91,240,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.1;
+    color: var(--heading);
+    max-width: 620px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Section */
+  .section {
+    padding: 64px 72px;
+    border-bottom: 1px solid var(--border);
+    max-width: 860px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 6px;
+    min-width: 28px;
+  }
+
+  .section h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 30px;
+    color: var(--heading);
+    line-height: 1.2;
+  }
+
+  .section h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--heading);
+    margin: 36px 0 14px;
+  }
+
+  .section p {
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .section ul, .section ol {
+    padding-left: 20px;
+    margin-bottom: 16px;
+  }
+
+  .section li {
+    margin-bottom: 8px;
+  }
+
+  strong { color: var(--heading); font-weight: 500; }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #8ba3c8;
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent2);
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 24px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: var(--surface2); }
+
+  td code { font-size: 11.5px; }
+
+  /* Info boxes */
+  .callout {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+
+  .callout.info { border-left-color: var(--accent2); }
+  .callout.warn { border-left-color: var(--accent3); }
+  .callout.success { border-left-color: var(--accent); }
+
+  .callout-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 8px;
+  }
+
+  .callout.info .callout-title { color: var(--accent2); }
+  .callout.success .callout-title { color: var(--accent); }
+
+  /* Feature grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 28px 0;
+  }
+
+  .feature-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    transition: border-color 0.2s;
+  }
+
+  .feature-card:hover { border-color: var(--accent); }
+
+  .feature-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .feature-card h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--heading);
+    margin-bottom: 6px;
+  }
+
+  .feature-card p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Gesture pills */
+  .gesture-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .gesture-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+    flex: 1;
+  }
+
+  .gesture-emoji { font-size: 26px; }
+
+  .gesture-info { }
+  .gesture-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .gesture-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* File tree */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 2;
+  }
+
+  .ft-folder { color: var(--accent2); }
+  .ft-main { color: var(--accent); }
+  .ft-comment { color: var(--muted); }
+  .ft-model { color: var(--accent3); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* Step list */
+  .step-list { list-style: none; padding: 0; margin: 20px 0; }
+  .step-list li {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 18px;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--accent);
+    color: #0d0f14;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    min-width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3px;
+  }
+
+  /* Network ports */
+  .port-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .port-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .port-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 20px;
+    color: var(--accent2);
+    display: block;
+  }
+
+  .port-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Mobile toggle */
+  #menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px; left: 16px;
+    z-index: 200;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--heading);
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  @media (max-width: 900px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #menu-toggle { display: block; }
+    .hero { padding: 72px 28px 48px; }
+    .hero h1 { font-size: 32px; }
+    .section { padding: 48px 28px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .port-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Read progress */
+  #progress {
+    position: fixed;
+    top: 0; left: 260px; right: 0;
+    height: 2px;
+    background: var(--border);
+    z-index: 200;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.1s;
+  }
+  @media (max-width: 900px) { #progress { left: 0; } }
+</style>
+</head>
+<body>
+
+<div id="progress"><div id="progress-bar"></div></div>
+<button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <span>Project Docs</span>
+    <h2>Gesture-Controlled Motor System</h2>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Introduction</div>
+    <a class="nav-link active" href="#overview"><span class="nav-num">01</span> Overview</a>
+    <a class="nav-link" href="#concept"><span class="nav-num">02</span> How It Works</a>
+    <a class="nav-link" href="#architecture"><span class="nav-num">03</span> Architecture</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Setup</div>
+    <a class="nav-link" href="#hardware"><span class="nav-num">04</span> Hardware & Wiring</a>
+    <a class="nav-link" href="#software"><span class="nav-num">05</span> Software</a>
+    <a class="nav-link" href="#deployment"><span class="nav-num">11</span> Deployment</a>
+    <a class="nav-link" href="#files"><span class="nav-num">12</span> File Structure</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Core Systems</div>
+    <a class="nav-link" href="#gestures"><span class="nav-num">06</span> Gesture Detection</a>
+    <a class="nav-link" href="#face"><span class="nav-num">07</span> Face Auth</a>
+    <a class="nav-link" href="#motors"><span class="nav-num">08</span> Motor Control</a>
+    <a class="nav-link" href="#web"><span class="nav-num">09</span> Web Interface</a>
+    <a class="nav-link" href="#camera"><span class="nav-num">10</span> Camera System</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Reference</div>
+    <a class="nav-link" href="#flowcharts"><span class="nav-num">13</span> Flowcharts</a>
+    <a class="nav-link" href="#troubleshooting"><span class="nav-num">14</span> Troubleshooting</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero" id="overview">
+    <div class="hero-tag">🤖 Raspberry Pi 4 · MediaPipe · Flask · RPi.GPIO</div>
+    <h1>Gesture-Controlled<br><em>Motor System</em></h1>
+    <div class="hero-meta">
+      <div class="hero-badge"><span class="dot"></span>Raspberry Pi 4</div>
+      <div class="hero-badge"><span class="dot" style="background:var(--accent2)"></span>3 Servo Motors</div>
+      <div class="hero-badge"><span class="dot" style="background:var(--accent3)"></span>Face Auth + 6 Gestures</div>
+      <div class="hero-badge"><span class="dot" style="background:#c084fc"></span>March 2026</div>
+    </div>
+  </div>
+
+  <!-- 1. OVERVIEW -->
+  <section class="section" id="overview-detail">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Project Overview</h2>
+    </div>
+    <p>This project implements a <strong>hand gesture-controlled servo motor system</strong> on a <strong>Raspberry Pi 4</strong>. A CSI ribbon camera captures hand gestures in real-time, MediaPipe processes the 21-point hand landmarks, and 3 servo motors are driven via GPIO PWM signals.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✋</div>
+        <h4>6 Gesture Commands</h4>
+        <p>Finger counting (1/2/3), YOYO (run all), OK (toggle), STOP (stop all)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h4>Face Authentication</h4>
+        <p>LBPH face recognition security gate — must verify before gestures activate</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h4>Headless Web Interface</h4>
+        <p>Flask server accessible from any device on the network at port 5000</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h4>Real-time Streaming</h4>
+        <p>MJPEG camera feed with gesture and motor status overlays to the browser</p>
+      </div>
+    </div>
+
+    <h3>Technologies</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Technology</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>Python 3.11</code></td><td>Core programming language</td></tr>
+        <tr><td><code>MediaPipe</code></td><td>Hand landmark detection (21 3D points per hand)</td></tr>
+        <tr><td><code>OpenCV</code></td><td>Image processing, face detection, video encoding</td></tr>
+        <tr><td><code>Flask</code></td><td>Web server for headless streaming & control</td></tr>
+        <tr><td><code>RPi.GPIO</code></td><td>Servo motor PWM control on Raspberry Pi</td></tr>
+        <tr><td><code>scikit-learn</code></td><td>SVM classifier (fallback gesture model)</td></tr>
+        <tr><td><code>PiCamera2 / rpicam-vid</code></td><td>Raspberry Pi CSI camera capture</td></tr>
+        <tr><td><code>Miniforge (Conda)</code></td><td>Python environment management on Pi</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 2. CONCEPT -->
+  <section class="section" id="concept">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Concept & Working Principle</h2>
+    </div>
+    <p>The system creates a <strong>gesture-based human-machine interface</strong> where hand gestures control physical servo motors through a pipeline of camera capture, landmark tracking, gesture classification, and PWM signal output.</p>
+
+    <h3>Working Flow</h3>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><div><strong>Camera captures</strong> video frames at 15 FPS from the CSI ribbon camera.</div></li>
+      <li><span class="step-num">2</span><div><strong>MediaPipe processes</strong> each frame, detecting 21 hand landmarks in 3D space (x, y, z).</div></li>
+      <li><span class="step-num">3</span><div><strong>Rule-based classifier</strong> analyzes finger positions to identify the current gesture.</div></li>
+      <li><span class="step-num">4</span><div><strong>Debouncer</strong> requires the gesture to be held for <strong>0.5 seconds</strong> to prevent accidental triggers.</div></li>
+      <li><span class="step-num">5</span><div><strong>Motor controller</strong> executes the corresponding action — run, stop, or toggle.</div></li>
+      <li><span class="step-num">6</span><div><strong>Web interface</strong> streams the annotated video frame and status to any browser on the network.</div></li>
+    </ul>
+
+    <div class="callout success">
+      <div class="callout-title">Security Layer</div>
+      Before gesture control activates, the user must pass <strong>face authentication</strong> using OpenCV's LBPH face recognizer. The system requires <strong>3 consecutive successful matches</strong> against the enrolled face before unlocking motor control.
+    </div>
+  </section>
+
+  <!-- 3. ARCHITECTURE -->
+  <section class="section" id="architecture">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>System Architecture</h2>
+    </div>
+    <p>All processing runs on the Raspberry Pi. The camera feeds into a sequential pipeline, with the Flask web server running in a separate thread to stream video and serve status data.</p>
+    <pre>┌─────────────────────────────────────────────────────────┐
+│                    RASPBERRY PI 4                        │
+│                                                         │
+│  ┌─────────────┐   ┌──────────────────────────────┐    │
+│  │  CSI Camera  │──▶│         web_app.py            │    │
+│  └─────────────┘   │                              │    │
+│                     │  CameraStream                │    │
+│                     │  (PiCamera2 / rpicam-vid)    │    │
+│                     │           │ frames            │    │
+│                     │           ▼                   │    │
+│                     │  Face Authentication          │    │
+│                     │  (LBPH Recognizer)            │    │
+│                     │           │ if authenticated  │    │
+│                     │           ▼                   │    │
+│                     │  Gesture Detection            │    │
+│                     │  (MediaPipe + Rules)          │    │
+│                     │           │ gesture command   │    │
+│                     │           ▼                   │    │
+│                     │  Motor Controller ────────────┼──▶ GPIO Pins
+│                     │  (motor_gpio.py)              │    │
+│                     │           │                   │    │
+│                     │           ▼                   │    │
+│                     │  Flask Web Server ────────────┼──▶ Port 5000
+│                     │  (MJPEG streaming)            │    │
+│                     └──────────────────────────────┘    │
+│  GPIO 17 ──▶ Servo 1                                    │
+│  GPIO 27 ──▶ Servo 2                                    │
+│  GPIO 22 ──▶ Servo 3                                    │
+└─────────────────────────────────────────────────────────┘
+         │
+         ▼ WiFi (port 5000)
+┌──────────────────────┐
+│  Any Browser          │
+│  http://PI_IP:5000    │
+└──────────────────────┘</pre>
+  </section>
+
+  <!-- 4. HARDWARE -->
+  <section class="section" id="hardware">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Hardware Requirements & Wiring</h2>
+    </div>
+
+    <h3>Components</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Component</th><th>Qty</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Raspberry Pi 4 (2GB+)</td><td>1</td><td>Main processing unit</td></tr>
+        <tr><td>Pi Camera Module (CSI ribbon)</td><td>1</td><td>Captures hand gestures</td></tr>
+        <tr><td>SG90 Servo Motors</td><td>3</td><td>Physical output actuators</td></tr>
+        <tr><td>Jumper Wires (M-F)</td><td>9</td><td>Connecting servos to Pi</td></tr>
+        <tr><td>5V Power Supply</td><td>1</td><td>Powers Pi and servos</td></tr>
+        <tr><td>MicroSD Card (32GB+)</td><td>1</td><td>Raspberry Pi OS</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>GPIO Pin Assignments</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Servo</th><th>GPIO</th><th>Physical Pin</th><th>Neutral</th><th>Active</th><th>All-Run</th></tr></thead>
+      <tbody>
+        <tr><td>Servo 1</td><td><code>GPIO 17</code></td><td>Pin 11</td><td>90°</td><td>0°</td><td>180°</td></tr>
+        <tr><td>Servo 2</td><td><code>GPIO 27</code></td><td>Pin 13</td><td>90°</td><td>0°</td><td>180°</td></tr>
+        <tr><td>Servo 3</td><td><code>GPIO 22</code></td><td>Pin 15</td><td>90°</td><td>0°</td><td>180°</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Servo Wire Connections</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Wire Color</th><th>Connect To</th><th>Pi Pin</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Red</strong> (VCC)</td><td>5V</td><td>Pin 2 or Pin 4</td></tr>
+        <tr><td><strong>Brown</strong> (GND)</td><td>Ground</td><td>Pin 6, 9, 14, 20, or 25</td></tr>
+        <tr><td><strong>Orange</strong> (Signal)</td><td>GPIO pin</td><td>See table above</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">PWM Specifications</div>
+      <strong>Frequency:</strong> 50 Hz (20ms period)<br>
+      <strong>Duty Cycle:</strong> 2.5% (0°) → 7.5% (90°) → 12.5% (180°)<br>
+      <strong>Formula:</strong> <code>duty = 2.5 + (angle / 180) × 10.0</code>
+    </div>
+
+    <h3>Camera Connection</h3>
+    <p>The CSI ribbon camera connects to the <strong>CAMERA</strong> port (between HDMI and audio jack):</p>
+    <ol>
+      <li>Gently pull up the plastic clip on the camera connector</li>
+      <li>Insert ribbon cable with the <strong>blue side facing the Ethernet port</strong></li>
+      <li>Push the clip back down to secure</li>
+    </ol>
+  </section>
+
+  <!-- 5. SOFTWARE -->
+  <section class="section" id="software">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Software Components</h2>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>File</th><th>Purpose</th><th>Platform</th></tr></thead>
+      <tbody>
+        <tr><td><code>web_app.py</code></td><td>Main application — camera, gestures, motors, web UI</td><td>Pi</td></tr>
+        <tr><td><code>motor_gpio.py</code></td><td>Real servo controller via RPi.GPIO PWM</td><td>Pi only</td></tr>
+        <tr><td><code>motor_sim.py</code></td><td>Simulated motors for desktop testing</td><td>Desktop</td></tr>
+        <tr><td><code>main_1.py</code></td><td>Desktop version with cv2.imshow window</td><td>Desktop</td></tr>
+        <tr><td><code>record_gesture_web.py</code></td><td>Web-based gesture training tool</td><td>Pi</td></tr>
+        <tr><td><code>register_face_web.py</code></td><td>Web-based face registration tool</td><td>Pi</td></tr>
+        <tr><td><code>gesture_model.pkl</code></td><td>Trained SVM gesture model (fallback)</td><td>Both</td></tr>
+        <tr><td><code>face_model.yml</code></td><td>Trained LBPH face model</td><td>Both</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Dependencies</h3>
+    <pre>opencv-contrib-python-headless   # OpenCV with face recognition
+mediapipe                        # Google's hand landmark detection
+scikit-learn                     # SVM gesture classifier
+numpy                            # Numerical computation
+Flask                            # Web server framework
+RPi.GPIO                         # Raspberry Pi GPIO control
+picamera2                        # Pi camera interface</pre>
+  </section>
+
+  <!-- 6. GESTURES -->
+  <section class="section" id="gestures">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Gesture Detection</h2>
+    </div>
+    <p>MediaPipe detects <strong>21 landmarks</strong> on the hand in 3D space. Gestures are identified using geometric rules — no ML model required for classification.</p>
+
+    <h3>Supported Gestures</h3>
+    <div class="gesture-row">
+      <div class="gesture-pill"><span class="gesture-emoji">✋</span><div class="gesture-info"><div class="gesture-name">STOP</div><div class="gesture-desc">Stop all motors → 90°</div></div></div>
+      <div class="gesture-pill"><span class="gesture-emoji">🤙</span><div class="gesture-info"><div class="gesture-name">YOYO</div><div class="gesture-desc">Run all motors → 180°</div></div></div>
+      <div class="gesture-pill"><span class="gesture-emoji">👌</span><div class="gesture-info"><div class="gesture-name">OK</div><div class="gesture-desc">Toggle selected motor</div></div></div>
+      <div class="gesture-pill"><span class="gesture-emoji">☝️</span><div class="gesture-info"><div class="gesture-name">ONE</div><div class="gesture-desc">Select Motor 1</div></div></div>
+      <div class="gesture-pill"><span class="gesture-emoji">✌️</span><div class="gesture-info"><div class="gesture-name">TWO</div><div class="gesture-desc">Select Motor 2</div></div></div>
+      <div class="gesture-pill"><span class="gesture-emoji">🤟</span><div class="gesture-info"><div class="gesture-name">THREE</div><div class="gesture-desc">Select Motor 3</div></div></div>
+    </div>
+
+    <h3>Detection Logic</h3>
+    <p>A finger is <em>extended</em> if its tip is above its PIP joint (<code>tip.y &lt; pip.y</code>, since y=0 is the top of the image). The thumb is checked horizontally against the wrist.</p>
+
+    <pre>def detect_rule_based(hand_landmarks):
+    index_up  = tip[8].y  < pip[6].y
+    middle_up = tip[12].y < pip[10].y
+    ring_up   = tip[16].y < pip[14].y
+    pinky_up  = tip[20].y < pip[18].y
+    count = sum([index_up, middle_up, ring_up, pinky_up])
+
+    thumb_out = abs(tip[4].x - wrist.x) > abs(ip[3].x - wrist.x)
+    thumb_index_dist = distance(tip[4], tip[8])
+
+    if count >= 4:          return "STOP"
+    if thumb_out and pinky_up and not index_up and not middle_up:
+                            return "YOYO"
+    if thumb_index_dist < 0.05 and (middle_up or ring_up):
+                            return "OK"
+    if count == 1:          return "ONE"
+    if count == 2:          return "TWO"
+    if count == 3:          return "THREE"
+    return None</pre>
+
+    <h3>Debouncing</h3>
+    <p>A gesture must be held for <strong>0.5 seconds</strong> before it fires. After firing, a <strong>0.8-second cooldown</strong> prevents rapid re-triggering.</p>
+    <pre>Time:    0.0s ──── 0.2s ──── 0.4s ──── 0.5s ──── 0.7s
+Gesture: YOYO     YOYO      YOYO      YOYO      YOYO
+Status:  waiting  waiting   waiting   ✅ FIRE!   cooldown</pre>
+  </section>
+
+  <!-- 7. FACE AUTH -->
+  <section class="section" id="face">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Face Authentication</h2>
+    </div>
+    <p>Before gesture control activates, the user's identity is verified using <strong>LBPH (Local Binary Pattern Histogram)</strong> face recognition — a texture-based method built into OpenCV.</p>
+
+    <h3>How LBPH Works</h3>
+    <ol>
+      <li>Convert face region to grayscale</li>
+      <li>Divide the face into small cells (8×8 pixel blocks)</li>
+      <li>For each pixel, compare to its 8 neighbors → binary pattern</li>
+      <li>Build a histogram of patterns per cell</li>
+      <li>Concatenate all histograms into a feature vector</li>
+      <li>Compare to enrolled face using Chi-Square distance</li>
+    </ol>
+
+    <div class="callout warn">
+      <div class="callout-title">Thresholds</div>
+      <strong>Confidence threshold:</strong> 160 (lower = stricter; LBPH returns lower values for better matches)<br>
+      <strong>Required consecutive matches:</strong> 3 (prevents single-frame false positives)
+    </div>
+  </section>
+
+  <!-- 8. MOTORS -->
+  <section class="section" id="motors">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Motor Control</h2>
+    </div>
+    <p>SG90 servo motors are position-controlled using <strong>50 Hz PWM signals</strong>. The duty cycle determines the shaft angle.</p>
+
+    <h3>Motor States</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>State</th><th>Angle</th><th>Duty Cycle</th><th>Triggered By</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Neutral</strong></td><td>90°</td><td>7.5%</td><td>Default / STOP gesture</td></tr>
+        <tr><td><strong>Active</strong></td><td>0°</td><td>2.5%</td><td>OK gesture (toggle)</td></tr>
+        <tr><td><strong>All-Run</strong></td><td>180°</td><td>12.5%</td><td>YOYO gesture</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Gesture → Motor Mapping</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Gesture</th><th>Motor Action</th></tr></thead>
+      <tbody>
+        <tr><td>ONE / TWO / THREE</td><td>Select motor 1, 2, or 3 (no movement yet)</td></tr>
+        <tr><td>OK</td><td>Toggle selected motor between Active (0°) and Neutral (90°)</td></tr>
+        <tr><td>YOYO</td><td>All motors rotate to 180°</td></tr>
+        <tr><td>STOP</td><td>All motors return to 90° (neutral)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Anti-Jitter Mechanism</h3>
+    <p>After setting a position, the PWM signal is cut after 0.3 seconds to prevent jitter:</p>
+    <pre>pwm.ChangeDutyCycle(duty)
+time.sleep(0.3)       # wait for servo to reach position
+pwm.ChangeDutyCycle(0)  # stop signal to prevent jitter</pre>
+  </section>
+
+  <!-- 9. WEB -->
+  <section class="section" id="web">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Web Interface</h2>
+    </div>
+    <p>Flask serves a dark-themed dashboard accessible from any browser on the local network. The camera feed, gesture status, and motor states are all visible in real time.</p>
+
+    <h3>Endpoints</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Endpoint</th><th>What it serves</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td>HTML dashboard (dark-themed control panel)</td></tr>
+        <tr><td><code>/video_feed</code></td><td>MJPEG video stream (continuous JPEG frames)</td></tr>
+        <tr><td><code>/api/status</code></td><td>JSON — motor states, gesture, auth status</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Threading Model</h3>
+    <p>Two threads run concurrently, sharing <code>output_frame</code> via a lock:</p>
+    <pre>Thread 1 (main_loop):          Thread 2 (Flask):
+┌──────────────────────┐      ┌──────────────────────┐
+│ Camera → Face Auth   │      │ Handle HTTP requests  │
+│ → Gesture Detection  │─────▶│ Serve video stream    │
+│ → Motor Control      │      │ Serve status JSON     │
+│ → Write output_frame │      └──────────────────────┘
+└──────────────────────┘
+        shared: output_frame (frame_lock), system_state</pre>
+
+    <p>The browser polls <code>/api/status</code> every <strong>500ms</strong> to update the motor and gesture display without reloading the page.</p>
+  </section>
+
+  <!-- 10. CAMERA -->
+  <section class="section" id="camera">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>Camera System — PiCamera Integration</h2>
+    </div>
+    <p>The CSI ribbon camera requires <code>picamera2</code>, which depends on <code>libcamera</code> — a system-level package that doesn't play well with conda. The <code>CameraStream</code> class solves this with a <strong>three-tier fallback</strong>.</p>
+
+    <h3>Fallback Order</h3>
+    <ol>
+      <li><strong>Direct PiCamera2 import</strong> — works when libcamera is on the Python path</li>
+      <li><strong>System site-packages import</strong> — manually adds <code>/usr/lib/python3*/dist-packages</code> to <code>sys.path</code> for conda environments</li>
+      <li><strong>Subprocess via <code>rpicam-vid</code></strong> — launches as a subprocess and reads MJPEG frames from stdout</li>
+      <li><strong>OpenCV fallback</strong> — <code>cv2.VideoCapture(0)</code> for USB webcam or desktop testing</li>
+    </ol>
+
+    <div class="callout info">
+      <div class="callout-title">MJPEG Frame Parsing</div>
+      The subprocess reader scans the raw byte stream for JPEG markers — <code>0xFF 0xD8</code> (start) and <code>0xFF 0xD9</code> (end) — and decodes each frame with OpenCV. Updates are written to a shared <code>_latest_frame</code> variable in a background thread.
+    </div>
+  </section>
+
+  <!-- 11. DEPLOYMENT -->
+  <section class="section" id="deployment">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <h2>Deployment on Raspberry Pi</h2>
+    </div>
+
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Raspberry Pi 4 (2GB+ RAM)</li>
+      <li>Raspberry Pi OS (Debian Trixie / Bookworm)</li>
+      <li>CSI camera connected and enabled</li>
+      <li>WiFi or Ethernet on local network</li>
+      <li>SSH access enabled</li>
+    </ul>
+
+    <h3>Setup Steps</h3>
+    <pre># 1. Install Miniforge (Python 3.11 via conda)
+curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-aarch64.sh
+bash Miniforge3-Linux-aarch64.sh -b
+~/miniforge3/bin/conda init bash && source ~/.bashrc
+
+# 2. Create environment
+conda create -n gesture python=3.11 -y
+conda activate gesture
+
+# 3. Install dependencies
+pip install opencv-contrib-python-headless mediapipe scikit-learn numpy Flask RPi.GPIO
+
+# 4. Copy project files to Pi
+scp -P 2222 web_app.py motor_gpio.py motor_sim.py register_face_web.py \
+    record_gesture_web.py raspberrypi@192.168.9.40:~/gesture_control/
+
+# 5. Enable camera in boot config
+echo "dtoverlay=imx219" | sudo tee -a /boot/firmware/config.txt
+sudo reboot
+
+# 6. Register your face
+python register_face_web.py
+# Open http://192.168.9.40:5002 → Capture → Train
+
+# 7. Run the application
+python web_app.py
+# Open http://192.168.9.40:5000</pre>
+
+    <h3>Network Ports</h3>
+    <div class="port-row">
+      <div class="port-card"><span class="port-num">5000</span><div class="port-label">Main Web App</div></div>
+      <div class="port-card"><span class="port-num">5001</span><div class="port-label">Gesture Training</div></div>
+      <div class="port-card"><span class="port-num">5002</span><div class="port-label">Face Registration</div></div>
+      <div class="port-card"><span class="port-num">2222</span><div class="port-label">SSH Access</div></div>
+      <div class="port-card"><span class="port-num" style="font-size:14px">192.168.9.40</span><div class="port-label">Pi IP Address</div></div>
+    </div>
+  </section>
+
+  <!-- 12. FILES -->
+  <section class="section" id="files">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <h2>File Structure</h2>
+    </div>
+    <div class="file-tree">
+<span class="ft-folder">gesture/</span>
+├── <span class="ft-main">web_app.py</span>              <span class="ft-comment"># 🟢 Main application (Pi headless)</span>
+├── main_1.py               <span class="ft-comment"># Desktop version (cv2.imshow)</span>
+├── motor_gpio.py           <span class="ft-comment"># Real servo control (RPi.GPIO)</span>
+├── motor_sim.py            <span class="ft-comment"># Simulated motors (desktop)</span>
+│
+├── register_face_web.py    <span class="ft-comment"># Web-based face enrollment (Pi)</span>
+├── register_face.py        <span class="ft-comment"># Desktop face enrollment</span>
+├── record_gesture_web.py   <span class="ft-comment"># Web-based gesture training (Pi)</span>
+├── record_gesture_1.py     <span class="ft-comment"># Desktop gesture training</span>
+│
+├── <span class="ft-model">face_model.yml</span>          <span class="ft-comment"># Trained LBPH face model</span>
+├── <span class="ft-model">face_labels.pkl</span>         <span class="ft-comment"># Face label mapping</span>
+├── <span class="ft-model">gesture_model.pkl</span>       <span class="ft-comment"># Trained SVM gesture model (fallback)</span>
+│
+├── requirements_2.txt      <span class="ft-comment"># Python dependencies</span>
+├── pi_setup_remote.sh      <span class="ft-comment"># Automated Pi setup script</span>
+├── RASPBERRY_PI_GUIDE.md
+├── PROJECT_DOCUMENTATION.md
+│
+└── <span class="ft-folder">pi_deploy/</span>
+    ├── web_app.py
+    ├── motor_gpio.py
+    ├── motor_sim.py
+    ├── main_1.py
+    ├── requirements.txt
+    └── setup.sh</div>
+  </section>
+
+  <!-- 13. FLOWCHARTS -->
+  <section class="section" id="flowcharts">
+    <div class="section-header">
+      <span class="section-num">13</span>
+      <h2>Flowcharts</h2>
+    </div>
+
+    <h3>Main Application Flow</h3>
+    <pre>              ┌───────────────┐
+              │   START APP   │
+              └───────┬───────┘
+                      │
+              ┌───────▼───────┐
+              │  Load Models  │
+              │ (Face + SVM)  │
+              └───────┬───────┘
+                      │
+              ┌───────▼───────┐
+              │  Init Camera  │
+              │ (3-tier auto) │
+              └───────┬───────┘
+                      │
+              ┌───────▼───────┐
+              │  Init Motors  │
+              │ (GPIO PWM)    │
+              └───────┬───────┘
+                      │
+         ┌────────────▼────────────┐
+         │   FACE AUTHENTICATION   │
+         │   Need 3 matches        │
+         └────────────┬────────────┘
+                      │
+             ┌────────┴────────┐
+           GRANTED           DENIED
+             │                 │
+             ▼                 ▼
+    ┌────────────────┐   ┌──────────┐
+    │ GESTURE LOOP   │   │   EXIT   │
+    └───────┬────────┘   └──────────┘
+            │
+  ┌─────────▼──────────┐
+  │   Read Frame       │◄─────────┐
+  └─────────┬──────────┘          │
+            ▼                     │
+  ┌─────────────────────┐         │
+  │ MediaPipe Detection │         │
+  └─────────┬───────────┘         │
+            ▼                     │
+  ┌─────────────────────┐         │
+  │  Classify Gesture   │         │
+  └─────────┬───────────┘         │
+            ▼                     │
+  ┌─────────────────────┐         │
+  │  Debounce (0.5s)    │         │
+  └─────────┬───────────┘         │
+            ▼                     │
+  ┌─────────────────────┐         │
+  │  Execute Motor Cmd  │         │
+  └─────────┬───────────┘         │
+            ▼                     │
+  ┌─────────────────────┐         │
+  │  Update Web UI      │─────────┘
+  └─────────────────────┘</pre>
+
+    <h3>Gesture Decision Tree</h3>
+    <pre>              ┌─────────────────┐
+              │  Hand Detected? │
+              └────────┬────────┘
+                yes    │    no
+           ┌───────────┤
+           ▼           ▼
+    ┌──────────┐   Display "---"
+    │  Count   │
+    │ Extended │
+    │ Fingers  │
+    └─────┬────┘
+          │
+  ┌───────┼───────┬───────────┐
+  │       │       │           │
+count≥4  Thumb+Pinky Thumb+Index  count 1–3
+  │     (no idx/mid) touching     │
+  ▼         ▼       ▼             ▼
+STOP      YOYO     OK       ONE/TWO/THREE
+ ✋         🤙       👌        ☝️ ✌️ 🤟</pre>
+  </section>
+
+  <!-- 14. TROUBLESHOOTING -->
+  <section class="section" id="troubleshooting">
+    <div class="section-header">
+      <span class="section-num">14</span>
+      <h2>Troubleshooting</h2>
+    </div>
+
+    <h3>Camera Issues</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td><code>no cameras available</code></td><td>Check ribbon cable, run <code>sudo reboot</code></td></tr>
+        <tr><td><code>supported=0 detected=0</code></td><td>Add <code>dtoverlay</code> to <code>/boot/firmware/config.txt</code></td></tr>
+        <tr><td>Black frames</td><td>Wait 2–3 seconds for camera to warm up</td></tr>
+        <tr><td>Low FPS</td><td>Reduce resolution to 320×240</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Gesture Issues</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>Shows "???"</td><td>Hand detected but no gesture matched — adjust hand position</td></tr>
+        <tr><td>YOYO not triggering</td><td>Show shaka sign clearly: thumb + pinky out, curl other fingers</td></tr>
+        <tr><td>STOP not triggering</td><td>Open palm fully — all 4 fingers must be extended</td></tr>
+        <tr><td>Gesture fires too easily</td><td>Increase <code>GESTURE_HOLD_SEC</code> in <code>web_app.py</code></td></tr>
+        <tr><td>Gesture doesn't fire</td><td>Decrease <code>GESTURE_HOLD_SEC</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Motor Issues</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>Servos not moving</td><td>Check wiring, ensure 5V power connected</td></tr>
+        <tr><td>Servos jittering</td><td>Check loose connections; verify <code>ChangeDutyCycle(0)</code> is called after move</td></tr>
+        <tr><td><code>No module '_lgpio'</code></td><td>Use conda environment with matching RPi.GPIO</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Face Auth Issues</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>Face not recognized</td><td>Re-register using <code>register_face_web.py</code> on Pi camera</td></tr>
+        <tr><td>Auth takes too long</td><td>Lower <code>REQUIRED_MATCHES</code> in <code>web_app.py</code></td></tr>
+        <tr><td>False positives</td><td>Lower <code>FACE_CONFIDENCE</code> threshold (e.g., 100)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <hr class="divider">
+    <p style="color: var(--muted); font-size:13px; font-family: 'IBM Plex Mono', monospace;">
+      Documentation for Gesture-Controlled Motor System · March 2026<br>
+      Built with MediaPipe · OpenCV · Flask · Raspberry Pi Foundation
+    </p>
+  </section>
+
+</main>
+
+<script>
+  // Reading progress
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const scrolled = doc.scrollTop;
+    const total = doc.scrollHeight - doc.clientHeight;
+    document.getElementById('progress-bar').style.width = (scrolled / total * 100) + '%';
+  });
+
+  // Active nav highlight
+  const sections = document.querySelectorAll('section[id], .hero[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const id = e.target.id;
+        const link = document.querySelector(`.nav-link[href="#${id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Sidebar toggle (mobile)
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  document.getElementById('main').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+  });
+</script>
+</body>
+</html>
